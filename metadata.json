@@ -1,0 +1,8 @@
+{
+  "name": "VENDEFÁCIL AI",
+  "description": "O teu negócio, mais inteligente. As tuas vendas, mais simples. Plataforma SaaS de gestão comercial, lojas online e inteligência artificial para comerciantes de Angola e África.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

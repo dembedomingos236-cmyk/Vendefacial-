@@ -1,0 +1,637 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated merchant or platform user profile and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 10 },
+        "city": { "type": "string", "maxLength": 100 },
+        "language": { "type": "string", "enum": ["pt", "en", "fr", "sw"] },
+        "currency": { "type": "string", "maxLength": 10 },
+        "plan": { "type": "string", "enum": ["FREE", "PRO", "BUSINESS"] },
+        "aiCredits": { "type": "number" },
+        "aiUsedThisMonth": { "type": "number" },
+        "onboardingCompleted": { "type": "boolean" },
+        "consentAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "suspended", "deleted_requested"] },
+        "activeBusinessId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "plan", "status", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "A merchant commercial entity owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 10 },
+        "city": { "type": "string", "maxLength": 100 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "language": { "type": "string", "enum": ["pt", "en", "fr", "sw"] },
+        "phone": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "category", "country", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Private merchant product inventory item including purchase cost and margins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "costPrice": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "out_of_stock", "archived"] },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "showInStore": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "name", "costPrice", "salePrice", "quantity", "status", "createdAt", "updatedAt"]
+    },
+    "ProductHistory": {
+      "title": "ProductHistory",
+      "description": "Audit log of inventory and price changes for a product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "action": { "type": "string", "enum": ["created", "updated", "stock_adjusted", "sale_deduction", "archived"] },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "productId", "action", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Completed or pending commercial sale transaction.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "grossProfit": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["completed", "pending", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "saleDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "items", "total", "totalCost", "grossProfit", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business operational expense entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "expenseDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "title", "category", "amount", "expenseDate", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "CRM customer record strictly isolated to the owning merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "preferences": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "consentWhatsApp": { "type": "boolean" },
+        "totalPurchases": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "name", "phone", "consentWhatsApp", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Online store customer order submitted from public storefront or created by merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "fulfilled", "cancelled"] },
+        "source": { "type": "string", "enum": ["storefront", "whatsapp", "manual"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "storeId", "customerName", "customerPhone", "items", "total", "status", "source", "createdAt", "updatedAt"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Public online storefront profile safe for customer browsing without private merchant financials.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 800 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 200 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "logoUrl": { "type": "string", "maxLength": 2000 },
+        "coverUrl": { "type": "string", "maxLength": 2000 },
+        "isPublished": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "slug", "name", "whatsapp", "currency", "isPublished", "createdAt", "updatedAt"]
+    },
+    "StoreCatalogItem": {
+      "title": "StoreCatalogItem",
+      "description": "Public storefront catalog product without private costPrice or margin fields.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "salePrice": { "type": "number" },
+        "inStock": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "storeId", "name", "salePrice", "inStock", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Merchant subscription tier and quota tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "plan": { "type": "string", "enum": ["FREE", "PRO", "BUSINESS"] },
+        "status": { "type": "string", "enum": ["active", "expired", "cancelled"] },
+        "approvedPaymentId": { "type": "string", "maxLength": 128 },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "plan", "status", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Manual payment proof submission requiring administrative verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 200 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "itemType": { "type": "string", "enum": ["plan", "ai_credits", "store_highlight", "enterprise_service"] },
+        "targetPlan": { "type": "string", "maxLength": 40 },
+        "creditsAmount": { "type": "number" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "paymentMethod": { "type": "string", "maxLength": 80 },
+        "reference": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "proofUrl": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "itemType", "amount", "currency", "paymentMethod", "reference", "status", "createdAt", "updatedAt"]
+    },
+    "AiUsage": {
+      "title": "AiUsage",
+      "description": "Log of Gemini AI executions, token counts, and estimated cost.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "feature": { "type": "string", "enum": ["ad_studio", "assistant"] },
+        "model": { "type": "string", "maxLength": 60 },
+        "promptTokens": { "type": "number" },
+        "outputTokens": { "type": "number" },
+        "estimatedCostUsd": { "type": "number" },
+        "creditsUsed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "feature", "model", "creditsUsed", "createdAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Saved conversation thread for Assistente VENDEFÁCIL.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "messages": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessId", "title", "messages", "createdAt", "updatedAt"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Platform sponsored banner or featured store promotion managed by Marketing/Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 400 },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "storeSlug": { "type": "string", "maxLength": 80 },
+        "placement": { "type": "string", "enum": ["dashboard_banner", "store_directory", "featured_store"] },
+        "status": { "type": "string", "enum": ["active", "paused", "ended"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "placement", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-targeted notification for payment updates, stock alerts, or invitations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["info", "success", "warning", "alert"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "RBAC role assignment for administrative team members.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MARKETING", "SUPPORT", "FINANCE"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "revoked"] },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "invitationId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "status", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorRole", "action", "createdAt"]
+    },
+    "TeamInvitation": {
+      "title": "TeamInvitation",
+      "description": "Time-limited RBAC team invitation created by SUPER_ADMIN.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["ADMIN", "MARKETING", "SUPPORT", "FINANCE"] },
+        "token": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked", "expired"] },
+        "invitedBy": { "type": "string", "maxLength": 128 },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "role", "token", "status", "invitedBy", "expiresAtMs", "createdAt", "updatedAt"]
+    },
+    "PlanConfig": {
+      "title": "PlanConfig",
+      "description": "Editable pricing and quota configuration managed by SUPER_ADMIN.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["FREE", "PRO", "BUSINESS"] },
+        "name": { "type": "string", "maxLength": 40 },
+        "monthlyPriceKz": { "type": "number" },
+        "maxProducts": { "type": "number" },
+        "maxBusinesses": { "type": "number" },
+        "monthlyAiCredits": { "type": "number" },
+        "hideSponsoredAds": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "monthlyPriceKz", "maxProducts", "maxBusinesses", "monthlyAiCredits", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User or customer report (denúncia) for platform trust and moderation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["store", "user", "ad", "other"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "BusinessIdea": {
+      "title": "BusinessIdea",
+      "description": "Community business idea shared by a verified merchant or editorial team.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorBusinessName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Comércio e revenda",
+            "Negócios digitais",
+            "Agricultura",
+            "Alimentação e restauração",
+            "Moda e beleza",
+            "Tecnologia",
+            "Importação e exportação",
+            "Marketing e publicidade",
+            "Prestação de serviços",
+            "Pequenos negócios",
+            "Ideias inovadoras"
+          ]
+        },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "personalExperience": { "type": "string", "maxLength": 1500 },
+        "challenges": { "type": "string", "maxLength": 1500 },
+        "improvementSuggestions": { "type": "string", "maxLength": 1500 },
+        "howToStart": { "type": "string", "maxLength": 1500 },
+        "resourcesNeeded": { "type": "string", "maxLength": 1500 },
+        "firstCustomers": { "type": "string", "maxLength": 1500 },
+        "isEditorial": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "hidden", "blocked"] },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "bookmarksCount": { "type": "number" },
+        "reportsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "authorId",
+        "authorName",
+        "title",
+        "description",
+        "category",
+        "country",
+        "isEditorial",
+        "featured",
+        "status",
+        "likesCount",
+        "commentsCount",
+        "bookmarksCount",
+        "reportsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BusinessIdeaComment": {
+      "title": "BusinessIdeaComment",
+      "description": "Comment or reply on a community business idea.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ideaId": { "type": "string", "maxLength": 128 },
+        "parentCommentId": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorBusinessName": { "type": "string", "maxLength": 120 },
+        "content": { "type": "string", "minLength": 2, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["visible", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ideaId", "authorId", "authorName", "content", "status", "createdAt", "updatedAt"]
+    },
+    "BusinessIdeaLike": {
+      "title": "BusinessIdeaLike",
+      "description": "Deterministic per-user like on a business idea.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ideaId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ideaId", "userId", "createdAt"]
+    },
+    "BusinessIdeaBookmark": {
+      "title": "BusinessIdeaBookmark",
+      "description": "Deterministic per-user bookmark on a business idea.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ideaId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ideaId", "userId", "createdAt"]
+    },
+    "BusinessIdeaReport": {
+      "title": "BusinessIdeaReport",
+      "description": "Moderation report filed against a community business idea.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ideaId": { "type": "string", "maxLength": 128 },
+        "ideaTitle": { "type": "string", "maxLength": 140 },
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ideaId", "reporterUid", "reason", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account documents containing PII and plan quotas."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Merchant businesses owned by authenticated users."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Merchant inventory items with private purchase cost and stock."
+    },
+    "/product_history/{historyId}": {
+      "schema": { "$ref": "#/entities/ProductHistory" },
+      "description": "Inventory change history per product."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Recorded sales transactions."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Business expenses."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Merchant CRM customers with WhatsApp consent."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders from online stores or manual entry."
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/Store" },
+      "description": "Public online storefronts."
+    },
+    "/stores/{storeId}/catalog/{productId}": {
+      "schema": { "$ref": "#/entities/StoreCatalogItem" },
+      "description": "Publicly browsable product catalog items without merchant cost data."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Merchant subscription records."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Manual payment submissions pending or reviewed by Finance/Admin."
+    },
+    "/ai_usage/{usageId}": {
+      "schema": { "$ref": "#/entities/AiUsage" },
+      "description": "Gemini AI execution telemetry and credit consumption."
+    },
+    "/ai_conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "Saved Assistente VENDEFÁCIL chats."
+    },
+    "/advertisements/{adId}": {
+      "schema": { "$ref": "#/entities/Advertisement" },
+      "description": "Sponsored advertisements and featured store promotions."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/admin_roles/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "RBAC team roles verified server/rules-side."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/team_invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/TeamInvitation" },
+      "description": "Time-limited RBAC team invitations."
+    },
+    "/plan_configs/{planId}": {
+      "schema": { "$ref": "#/entities/PlanConfig" },
+      "description": "Dynamic plan pricing and quota configuration."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Abuse and trust reports submitted by users or storefront visitors."
+    },
+    "/business_ideas/{ideaId}": {
+      "schema": { "$ref": "#/entities/BusinessIdea" },
+      "description": "Community business ideas published by verified merchants and the VENDEFACIL AI team."
+    },
+    "/business_idea_comments/{commentId}": {
+      "schema": { "$ref": "#/entities/BusinessIdeaComment" },
+      "description": "Comments and threaded replies on community business ideas."
+    },
+    "/business_idea_likes/{likeId}": {
+      "schema": { "$ref": "#/entities/BusinessIdeaLike" },
+      "description": "Deterministic per-user likes for community business ideas."
+    },
+    "/business_idea_bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BusinessIdeaBookmark" },
+      "description": "Deterministic per-user favorite bookmarks for community business ideas."
+    },
+    "/business_idea_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/BusinessIdeaReport" },
+      "description": "Abuse and spam reports for community business ideas."
+    }
+  }
+}
